@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="tr" w-tid="1">
+<head w-tid="3">
+  
+
+<link rel="stylesheet" href="https://api.websim.com/fonts.css?v=7222d78fad3990004c4a232f589493c9570b6154">
+<style class="websim-injected websim-ios-mobile-fix">
+/* iOS zoom prevention and overscroll behavior - injected by WebSim */
+html, body {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+}
+input, textarea, select {
+  font-size: max(1rem, 16px) !important;
+}
+</style>
+<script class="websim-injected">__WEBSIM_DATA__={"home":false,"hostOrigin":"https://websim.com","apiOrigin":"https://api.websim.com","isTopLevelFrame":false,"project_id":"8tcemd17yujr4t8bc6b4","preview":true,"activityCaptureMode":"on","route":{"type":"project","id":"8tcemd17yujr4t8bc6b4"},"baseUrl":"https://websim.com/p/8tcemd17yujr4t8bc6b4"}</script>
+<script class="websim-injected" src="https://api.websim.com/dist/index.js?v=7222d78fad3990004c4a232f589493c9570b6154"></script>
+<meta charset="utf-8" w-tid="5"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1" w-tid="7"/>
+  <meta name="theme-color" content="#101318" w-tid="9"/>
+  <title w-tid="11">Devdex PDF Editor</title>
+  <link rel="stylesheet" href="style.css" w-tid="13"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" w-tid="15"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossOrigin="anonymous" w-tid="17"></script>
+  <script type="module" src="app.js" w-tid="19"></script>
+</head>
+<body w-tid="21">
+  <header class="topbar" w-tid="23">
+    <a class="brand" href="./" aria-label="Devdex PDF Editor" w-tid="25"><span class="brand-mark" w-tid="27">D</span><span w-tid="29">devdex<span class="brand-light" w-tid="31">.pdf</span></span></a>
+    <div class="doc-name" id="docName" w-tid="33">Yeni belge</div>
+    <div class="top-actions" w-tid="35">
+      <button class="btn subtle" id="openBtn" w-tid="37"><span class="btn-icon" w-tid="39">＋</span> PDF aç</button>
+      <button class="btn new-btn" id="newBtn" w-tid="41"><span class="btn-icon" w-tid="43">✦</span> Yeni oluştur</button>
+      <button class="btn primary" id="saveBtn" disabled w-tid="45"><span class="btn-icon" w-tid="47">↓</span> Dışa aktar</button>
+    </div>
+  </header>
+  <main class="app-shell" w-tid="49">
+    <aside class="rail" w-tid="51">
+      <button class="rail-tool active" data-tool="select" title="Seç · sürükle, köşeden büyüt, üstten döndür" w-tid="53"><span w-tid="55">↖</span><small w-tid="57">Seç</small></button>
+      <button class="rail-tool" data-tool="text" title="Metin ekle" w-tid="59"><span w-tid="61">T</span><small w-tid="63">Metin</small></button>
+      <button class="rail-tool" data-tool="draw" title="Serbest çizim" w-tid="65"><span w-tid="67">✎</span><small w-tid="69">Çizim</small></button>
+      <button class="rail-tool" data-tool="highlight" title="Vurgula" w-tid="71"><span w-tid="73">▰</span><small w-tid="75">Vurgu</small></button>
+      <button class="rail-tool" id="imageBtn" title="Görsel ekle" w-tid="77"><span w-tid="79">▧</span><small w-tid="81">Görsel</small></button>
+      <button class="rail-tool" id="shapeBtn" title="Şekil ekle" w-tid="83"><span w-tid="85">◇</span><small w-tid="87">Şekil</small></button>
+      <button class="rail-tool" data-tool="content" title="PDF içindeki görsel alanını sürükleyerek seç" w-tid="89"><span w-tid="91">▧</span><small w-tid="93">PDF alanı</small></button>
+      <div class="rail-divider" w-tid="95"></div>
+      <button class="rail-tool" id="rotateBtn" title="Sayfayı döndür" w-tid="97"><span w-tid="99">⟳</span><small w-tid="101">Döndür</small></button>
+      <button class="rail-tool danger-tool" id="deleteBtn" title="Sayfayı sil" w-tid="103"><span w-tid="105">⌫</span><small w-tid="107">Sil</small></button>
+      <div class="rail-spacer" w-tid="109"></div>
+      <button class="rail-tool" id="mergeBtn" title="PDF birleştir" w-tid="111"><span w-tid="113">⊕</span><small w-tid="115">Birleştir</small></button>
+    </aside>
+    <section class="workspace" w-tid="117">
+      <div class="toolbar" w-tid="119">
+        <div class="page-controls" w-tid="121">
+          <button class="icon-btn" id="prevBtn" aria-label="Önceki sayfa" disabled w-tid="123">‹</button>
+          <input id="pageInput" class="page-input" type="number" min="1" value="0" aria-label="Sayfa numarası" w-tid="125"/>
+          <span class="page-total" w-tid="127">/ <b id="pageTotal" w-tid="129">0</b></span>
+          <button class="icon-btn" id="nextBtn" aria-label="Sonraki sayfa" disabled w-tid="131">›</button>
+        </div>
+        <span class="toolbar-separator" w-tid="133"></span>
+        <button class="icon-btn" id="zoomOut" aria-label="Uzaklaştır" w-tid="135">−</button>
+        <span class="zoom-label" id="zoomLabel" w-tid="137">100%</span>
+        <button class="icon-btn" id="zoomIn" aria-label="Yakınlaştır" w-tid="139">＋</button>
+        <button class="fit-btn" id="fitBtn" w-tid="141">Sayfaya sığdır</button>
+        <div class="toolbar-spacer" w-tid="143"></div>
+        <label class="search-box" w-tid="145"><span w-tid="147">⌕</span><input id="searchInput" type="search" placeholder="Belgede ara" w-tid="149"/><kbd w-tid="151">↵</kbd></label>
+      </div>
+      <div class="editor-area" id="editorArea" w-tid="153">
+        <div class="welcome" id="welcome" w-tid="155">
+          <div class="welcome-icon" w-tid="157"><span w-tid="159">PDF</span><i w-tid="161">✦</i></div>
+          <h1 w-tid="163">Belgelerin, senin kontrolünde.</h1>
+          <p w-tid="165">PDF'lerini düzenle, birleştir ve dışa aktar.</p>
+          <div class="welcome-actions" w-tid="167"><button class="btn subtle big" id="welcomeOpen" w-tid="169">PDF aç <span w-tid="171">↗</span></button><button class="btn primary big" id="welcomeNew" w-tid="173">Yeni oluştur <span w-tid="175">＋</span></button></div>
+          <div class="quick-features" w-tid="177"><span w-tid="179">Metin ekle</span><span w-tid="181">Çizim & vurgu</span><span w-tid="183">Sayfa düzenle</span><span w-tid="185">PDF birleştir</span></div>
+        </div>
+        <div class="page-stage" id="pageStage" hidden w-tid="187">
+          <div class="page-wrap" id="pageWrap" w-tid="189">
+            <canvas id="pdfCanvas" w-tid="191"></canvas>
+            <canvas id="markupCanvas" w-tid="193"></canvas>
+          </div>
+        </div>
+        <div class="empty-hint" id="emptyHint" hidden w-tid="195">Bu sayfa silinmiş. Başka bir sayfa seç.</div>
+        <div class="toast" id="toast" role="status" w-tid="197"></div>
+      </div>
+      <footer class="statusbar" w-tid="199"><span w-tid="201"><i class="status-dot" w-tid="203"></i><span id="statusText" w-tid="205">Hazır</span></span><span id="fileInfo" w-tid="207">Devdex PDF Editor</span></footer>
+    </section>
+    <aside class="pages-panel" w-tid="209">
+      <div class="panel-heading" w-tid="211"><div w-tid="213"><b w-tid="215">Sayfalar</b><span id="panelCount" w-tid="217">0 sayfa</span></div><button class="icon-btn small-icon" id="addPdfBtn" title="PDF ekle" w-tid="219">＋</button></div>
+      <div class="thumb-list" id="thumbList" w-tid="221"><div class="thumb-empty" w-tid="223">PDF açınca sayfaların burada görünür.</div></div>
+      <div class="panel-bottom" w-tid="225"><span class="drag-hint" w-tid="227">Sayfaları sürükleyerek sırala</span></div>
+    </aside>
+  </main>
+  <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple hidden w-tid="229"/>
+  <input id="mergeInput" type="file" accept="application/pdf,.pdf" multiple hidden w-tid="231"/>
+  <input id="imageInput" type="file" accept="image/*" hidden w-tid="233"/>
+  <div class="modal-backdrop" id="textModal" hidden w-tid="235">
+    <form class="modal" id="textForm" w-tid="237"><button type="button" class="modal-close" id="closeModal" w-tid="239">×</button><div class="modal-kicker" w-tid="241">SAYFAYA EKLE</div><h2 id="textTitle" w-tid="243">Metin notu</h2><p id="textHelp" w-tid="245">Metin sayfanın ortasına yerleştirilecek.</p><input id="annotationText" maxlength="180" placeholder="Metnini yaz…" autocomplete="off" w-tid="247"/><div class="modal-row" w-tid="249"><label w-tid="251">Renk <input id="textColor" type="color" value="#315cf5" w-tid="253"/></label><label w-tid="255">Boyut <select id="textSize" w-tid="257"><option value="12" w-tid="259">Küçük</option><option value="18" selected w-tid="261">Orta</option><option value="26" w-tid="263">Büyük</option></select></label></div><button class="btn primary modal-submit" type="submit" w-tid="265">Sayfaya ekle <span w-tid="267">→</span></button></form>
+  </div>
+  <div class="shape-picker" id="shapePicker" hidden w-tid="269">
+    <div class="context-label" w-tid="271">ŞEKİL EKLE</div>
+    <button data-shape="square" w-tid="273"><span class="shape-icon" w-tid="275">□</span> Kare</button>
+    <button data-shape="circle" w-tid="277"><span class="shape-icon" w-tid="279">○</span> Daire</button>
+    <button data-shape="triangle" w-tid="281"><span class="shape-icon" w-tid="283">△</span> Üçgen</button>
+    <button data-shape="cylinder" w-tid="285"><span class="shape-icon cylinder-icon" w-tid="287">▤</span> Silindir</button>
+    <button data-shape="cone" w-tid="289"><span class="shape-icon" w-tid="291">◬</span> Koni</button>
+    <button data-shape="hexagon" w-tid="293"><span class="shape-icon" w-tid="295">⬡</span> Altıgen</button>
+    <button class="gradient-toggle" id="gradientToggle" aria-pressed="true" w-tid="297"><span class="gradient-chip" w-tid="299"></span><span w-tid="301">Gradient</span><strong id="gradientState" w-tid="303">Açık</strong></button>
+    <div class="shape-style-settings" w-tid="305">
+      <label w-tid="307">Renk 1 <input type="color" id="shapeColor1" value="#48ccff" w-tid="309"/></label><label w-tid="311">Renk 2 <input type="color" id="shapeColor2" value="#c568ff" w-tid="313"/></label>
+      <label class="range-setting" w-tid="315">Başlangıç <input type="range" id="shapeStart" min="0" max="95" value="0" w-tid="317"/><output id="shapeStartOut" w-tid="319">0%</output></label>
+      <label class="range-setting" w-tid="321">Bitiş <input type="range" id="shapeEnd" min="5" max="100" value="100" w-tid="323"/><output id="shapeEndOut" w-tid="325">100%</output></label>
+      <label class="range-setting" w-tid="327">Açı <input type="range" id="shapeAngle" min="0" max="360" value="135" w-tid="329"/><output id="shapeAngleOut" w-tid="331">135°</output></label>
+      <label class="outline-setting" w-tid="333"><input type="checkbox" id="shapeOutline" checked w-tid="335"/><span w-tid="337">Çerçeve çizgisi</span><input type="color" id="shapeOutlineColor" value="#5878f4" w-tid="339"/></label>
+    </div>
+  </div>
+  <div class="image-context" id="imageContext" hidden w-tid="341">
+    <div class="context-label" w-tid="343">GÖRSELİ DÜZENLE</div>
+    <button data-image-mode="crop" w-tid="345"><span w-tid="347">✂</span> Kırp</button>
+    <button data-image-mode="blur" w-tid="349"><span w-tid="351">◌</span> Bulanıklaştır</button>
+    <button data-image-mode="erase" w-tid="353"><span w-tid="355">⌫</span> Arka planı sil</button>
+    <div class="context-separator" w-tid="357"></div><button class="context-remove" id="removeImage" w-tid="359"><span w-tid="361">×</span> Görseli kaldır</button>
+  </div>
+  <div class="modal-backdrop" id="imageModal" hidden w-tid="363">
+    <section class="image-editor" w-tid="365">
+      <button class="modal-close" id="closeImageEditor" w-tid="367">×</button>
+      <div class="modal-kicker" w-tid="369">GÖRSEL DÜZENLEME</div><h2 w-tid="371">Görseli düzenle</h2>
+      <p id="imageHelp" w-tid="373">Kırpmak için görsel üzerinde alan seç.</p>
+      <div class="image-tools" w-tid="375">
+        <button class="image-mode active" data-editor-mode="crop" w-tid="377">✂ Kırp</button>
+        <button class="image-mode" data-editor-mode="blur" w-tid="379">◌ Bulanıklaştır</button>
+        <button class="image-mode" data-editor-mode="erase" w-tid="381">⌫ Arka planı sil</button>
+      </div>
+      <div class="image-canvas-wrap" w-tid="383"><canvas id="imageEditCanvas" w-tid="385"></canvas><div class="checker-note" w-tid="387">Şeffaf alan</div></div>
+      <div class="image-editor-controls" w-tid="389"><label w-tid="391">Fırça <input id="brushSize" type="range" min="8" max="100" value="34" w-tid="393"/><span id="brushValue" w-tid="395">34</span></label><button class="image-reset" id="resetImageEdit" w-tid="397">Sıfırla</button></div>
+      <div class="image-editor-actions" w-tid="399"><button class="btn" id="cancelImageEdit" w-tid="401">İptal</button><button class="btn primary" id="applyImageEdit" w-tid="403">Uygula <span w-tid="405">→</span></button></div>
+    </section>
+  </div>
+</body>
+</html>
